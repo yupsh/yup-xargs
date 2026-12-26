@@ -7,10 +7,7 @@
 #
 # parity STDIN ARGS...  — yup-xargs must produce byte-identical output to GNU
 #                         `xargs` for the same stdin and arguments.
-# assert WANT STDIN ARGS... — yup-xargs must produce WANT exactly (used where
-#                         yup-xargs diverges from GNU by design; see cmd-xargs
-#                         COMPATIBILITY.md).
-set -eu
+set -o errexit -o nounset
 
 export LC_ALL=C
 fails=0
@@ -24,19 +21,6 @@ parity() {
     printf 'ok    parity  xargs %s\n' "$*"
   else
     printf 'FAIL  parity  xargs %s\n        gnu:  %s\n        ours: %s\n' "$*" "$gnu" "$ours"
-    fails=$((fails + 1))
-  fi
-}
-
-assert() {
-  want=$1
-  in=$2
-  shift 2
-  got=$(printf '%s' "$in" | yup-xargs "$@" 2>/dev/null || true)
-  if [ "$got" = "$want" ]; then
-    printf 'ok    assert  xargs %s\n' "$*"
-  else
-    printf 'FAIL  assert  xargs %s\n        want: %s\n        got:  %s\n' "$*" "$want" "$got"
     fails=$((fails + 1))
   fi
 }
@@ -60,20 +44,14 @@ parity 'a b
 c
 ' -I '{}' echo '[{}]'
 
-# --null: items are NUL-separated, so an item may contain spaces. (yup-xargs
-# accepts the GNU long option `--null`; its short `-0` is not parsed — see the
-# divergence note below and COMPATIBILITY.md.)
+# --null: items are NUL-separated, so an item may contain spaces.
 parity 'a b'"$(printf '\0')"'c d'"$(printf '\0')" --null echo
 
 # --null with -n: NUL items grouped two per echo line.
 parity 'a b'"$(printf '\0')"'c d'"$(printf '\0')"'e'"$(printf '\0')" --null -n 2 echo
 
-# Documented divergence: the short `-0` spelling is not recognized by the cli/v3
-# parser (it stops at the first non-alphabetic short flag), so `-0` is taken as
-# a positional command and the run fails with no stdout. GNU `xargs -0` works;
-# yup-xargs requires the long `--null` form (covered above). Assert the empty
-# stdout to pin the behavior. See cmd-xargs COMPATIBILITY.md.
-assert "" "a$(printf '\0')b$(printf '\0')" -0 echo
+# -0 is the short form of --null.
+parity "a$(printf '\0')b$(printf '\0')" -0 echo
 
 if [ "$fails" -ne 0 ]; then
   printf '\n%s check(s) failed\n' "$fails"
