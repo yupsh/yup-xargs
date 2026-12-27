@@ -5,7 +5,7 @@ go 1.26.4
 require (
 	github.com/gloo-foo/cli v0.3.0
 	github.com/gloo-foo/cmd-xargs v0.2.0
-	github.com/gloo-foo/framework v0.7.0
+	github.com/gloo-foo/framework v0.8.0
 )
 
 require (
