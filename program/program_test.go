@@ -37,6 +37,10 @@ func TestProgram_Exec(t *testing.T) {
 			name: "a command", args: []string{"-n1", "say", "x"},
 			want: []string{"!", "!"}, calls: [][]string{{"say", "x", "a"}, {"say", "x", "b"}},
 		},
+		{
+			name: "one word", args: []string{"-n1", "say"},
+			want: []string{"!", "!"}, calls: [][]string{{"say", "a"}, {"say", "b"}},
+		},
 		{name: "no command", args: []string{"-n1"}, want: []string{"a", "b"}},
 	} {
 		t.Run(tt.name, func(t *testing.T) {
